@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengumuman Kelulusan SMA Negeri 3 Purwokerto</title>
+    <style>
+        :root { --primary: #1a5f7a; --secondary: #f7f7f7; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--secondary); text-align: center; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: var(--primary); font-size: 24px; }
+        #countdown { font-size: 20px; font-weight: bold; color: #d9534f; margin: 20px 0; }
+        input { width: 80%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        button { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background: #13455a; }
+        #result { margin-top: 25px; padding: 20px; border-top: 2px solid #eee; display: none; }
+        .btn-download { display: inline-block; margin-top: 15px; background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: auto; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="https://via.placeholder.com/100" alt="Logo SMAN 3 Purwokerto" style="width: 80px;">
+    <h1>Pengumuman Kelulusan<br>SMA Negeri 3 Purwokerto</h1>
+    
+    <div id="countdown">Memuat hitung mundur...</div>
+
+    <div id="search-section" style="display:none;">
+        <p>Masukkan NISN Anda untuk melihat hasil:</p>
+        <input type="text" id="nisnInput" placeholder="Contoh: 12345678">
+        <br>
+        <button onclick="cariSiswa()">Cek Kelulusan</button>
+        <div id="loader" class="loader"></div>
+    </div>
+
+    <div id="result">
+        <h3>Hasil Pencarian:</h3>
+        <p><strong>Nama:</strong> <span id="resNama"></span></p>
+        <p><strong>Kelas:</strong> <span id="resKelas"></span></p>
+        <p style="color: #28a745; font-weight: bold;">STATUS: LULUS</p>
+        <a id="resLink" href="#" class="btn-download" target="_blank">Download Surat Kelulusan (PDF)</a>
+    </div>
+</div>
+
+<script>
+    // --- KONFIGURASI ---
+    const TANGGAL_PENGUMUMAN = new Date("May 5, 2024 16:00:00").getTime();
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwymmXyYEuX58sgkZvXsihQ77ctwp6wx1ICqxWjAL4kmgdM7l3qGJtmbEac566l53QD/exec"; // Tempel URL dari Apps Script tadi
+
+    // --- COUNTDOWN LOGIC ---
+    const x = setInterval(function() {
+        const now = new Date().getTime();
+        const distance = TANGGAL_PENGUMUMAN - now;
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("countdown").innerHTML = `Pengumuman dibuka dalam: ${days}h ${hours}m ${minutes}s ${seconds}s`;
+
+        if (distance < 0) {
+            clearInterval(x);
+            document.getElementById("countdown").style.display = "none";
+            document.getElementById("search-section").style.display = "block";
+        }
+    }, 1000);
+
+    // --- SEARCH LOGIC ---
+    function cariSiswa() {
+        const nisn = document.getElementById("nisnInput").value;
+        const loader = document.getElementById("loader");
+        const resultDiv = document.getElementById("result");
+
+        if (!nisn) return alert("Masukkan NISN terlebih dahulu!");
+
+        loader.style.display = "block";
+        resultDiv.style.display = "none";
+
+        fetch(`${SCRIPT_URL}?nisn=${nisn}`)
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = "none";
+                if (data.status === "success") {
+                    document.getElementById("resNama").innerText = data.nama;
+                    document.getElementById("resKelas").innerText = data.kelas;
+                    document.getElementById("resLink").href = data.link;
+                    resultDiv.style.display = "block";
+                } else {
+                    alert("Data NISN tidak ditemukan. Pastikan nomor benar.");
+                }
+            })
+            .catch(error => {
+                loader.style.display = "none";
+                console.error('Error:', error);
+                alert("Terjadi kesalahan koneksi.");
+            });
+    }
+</script>
+
+</body>
+</html>
